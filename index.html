@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>알림설정 디자인 데모</title>
+	<style>
+		/* 레이아웃 기본 */
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+			margin: 24px;
+			color: #111827;
+		}
+		h1 {
+			font-size: 20px;
+			margin: 0 0 16px 0;
+		}
+		h2 {
+			font-size: 16px;
+			margin: 24px 0 10px 0;
+		}
+		.section {
+			margin-bottom: 24px;
+			border: 1px solid #e5e7eb;
+			border-radius: 8px;
+			padding: 16px;
+		}
+
+		/* 테이블 기본 */
+		.sub-table3 table {
+			width: 100%;
+			border-collapse: collapse;
+			background: #fff;
+		}
+		.sub-table3 caption {
+			text-align: left;
+			font-weight: 600;
+			margin-bottom: 8px;
+			color: #111827;
+		}
+		.sub-table3 th,
+		.sub-table3 td {
+			border: 1px solid #e5e7eb;
+			padding: 8px;
+			vertical-align: middle;
+			font-size: 13px;
+		}
+		.sub-table3 thead th {
+			background: #f9fafb;
+			font-weight: 600;
+		}
+		.sub-table3 input[type="text"] {
+			width: 100%;
+			box-sizing: border-box;
+			border: 1px solid #d1d5db;
+			border-radius: 4px;
+			padding: 6px 8px;
+			font-size: 13px;
+		}
+
+		/* 공통: 비활성 상태 */
+		.disabled {
+			opacity: 0.5;
+			pointer-events: none;
+		}
+
+		/* 디자인안 2: 스택형 */
+		.sms-consent.stacked .row {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 6px;
+		}
+		.sms-consent.stacked .group-title {
+			width: 84px;
+			color: #374151;
+			font-weight: 600;
+			font-size: 12px;
+		}
+		.sms-consent.stacked .choices label {
+			margin-right: 10px;
+			font-size: 12px;
+		}
+		.sms-consent.stacked .hint {
+			font-size: 11px;
+			color: #6b7280;
+			margin-left: 84px;
+		}
+		/* 디자인안 2: 답변알림여부 라벨 바로 옆에 라디오 버튼 정렬 */
+		.sms-consent.stacked .notify-block {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		/* 공통: 알림 선택 유도(강조/배지) */
+		.notify-block { position: relative; }
+		.notify-block.need-choice {
+			animation: pulseHalo 1.2s ease-in-out 3;
+			outline: 2px solid rgba(59,130,246,.45);
+			outline-offset: 2px;
+			border-radius: 10px;
+		}
+		.notify-guide {
+			position: absolute;
+			top: -10px;
+			right: -6px;
+			background: #1d4ed8;
+			color: #fff;
+			border-radius: 999px;
+			font-size: 11px;
+			padding: 2px 8px;
+			box-shadow: 0 2px 6px rgba(0,0,0,.12);
+		}
+		@keyframes pulseHalo {
+			0%   { box-shadow: 0 0 0 0 rgba(59,130,246,.25); }
+			70%  { box-shadow: 0 0 0 6px rgba(59,130,246,.00); }
+			100% { box-shadow: 0 0 0 0 rgba(59,130,246,.00); }
+		}
+
+		/* 디자인안 4: 안내문구 왼쪽 정렬 */
+		.notify-block.reply .hint {
+			text-align: left;
+			margin-left: 0;
+		}
+	</style>
+</head>
+<body>
+	<h1>알림설정 디자인 데모</h1>
+
+	<div class="section">
+		<h2>디자인안 2: 2줄 스택형</h2>
+		<div class="sub-table3 scroll">
+			<table>
+				<caption>수시요구자료 작성</caption>
+				<colgroup>
+					<col style="width: 15%">
+					<col style="width: 24%">
+					<col style="width: 24%">
+					<col>
+				</colgroup>
+				<thead>
+				<tr>
+					<th scope="col">이름</th>
+					<th scope="col">이메일</th>
+					<th scope="col">핸드폰 번호</th>
+					<th scope="col">알림설정</th>
+				</tr>
+				</thead>
+				<tbody id="tbodyList2">
+					<tr>
+						<input type="hidden" name="rqsMemSeq" value="99001">
+						<input type="hidden" name="rqsMemTy" value="테스트">
+						<td><input type="text" name="rqsMemNm" id="rqsMemNm_101" value=""></td>
+						<td><input type="text" name="rqsMemEmail" id="rqsMemEmail_101" value=""></td>
+						<td><input type="text" name="rqsMemCel" id="rqsMemCel_101" maxlength="13" onkeyup="contactNumber(this)" onfocus="contactNumber(this)" value=""></td>
+						<td>
+							<div class="sms-consent stacked" data-row="101">
+								<div class="row">
+									<span class="group-title">수신여부</span>
+									<div class="choices">
+										<label><input type="radio" name="rqsSmsConsent101" value="agree"> 동의</label>
+									<label><input type="radio" name="rqsSmsConsent101" value="partial"> 근무시간만</label>
+										<label><input type="radio" name="rqsSmsConsent101" value="none" checked> 미동의</label>
+									</div>
+								</div>
+								<div class="row">
+									<div class="notify-block disabled" aria-disabled="true">
+										<span class="divider">|</span><span class="group-title">답변알림여부</span>
+										<div class="choices">
+											<label><input type="radio" name="rqsSmsNotify101" value="submit"> 제출(N회)</label>
+											<label><input type="radio" name="rqsSmsNotify101" value="complete"> 완료(1회)</label>
+										</div>
+									</div>
+								</div>
+								<div class="hint">수신 미동의 시 알림 선택이 비활성화됩니다.</div>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<input type="hidden" name="rqsMemSeq" value="99002">
+						<input type="hidden" name="rqsMemTy" value="테스트2">
+						<td><input type="text" name="rqsMemNm" id="rqsMemNm_102" value=""></td>
+						<td><input type="text" name="rqsMemEmail" id="rqsMemEmail_102" value=""></td>
+						<td><input type="text" name="rqsMemCel" id="rqsMemCel_102" maxlength="13" onkeyup="contactNumber(this)" onfocus="contactNumber(this)" value=""></td>
+						<td>
+							<div class="sms-consent stacked" data-row="102">
+								<div class="row">
+									<span class="group-title">수신여부</span>
+									<div class="choices">
+										<label><input type="radio" name="rqsSmsConsent102" value="agree"> 동의</label>
+										<label><input type="radio" name="rqsSmsConsent102" value="partial"> 근무시간만</label>
+										<label><input type="radio" name="rqsSmsConsent102" value="none" checked> 미동의</label>
+									</div>
+								</div>
+								<div class="row">
+									<div class="notify-block disabled" aria-disabled="true">
+										<span class="divider">|</span><span class="group-title">답변알림여부</span>
+										<div class="choices">
+											<label><input type="radio" name="rqsSmsNotify102" value="submit"> 제출(N회)</label>
+											<label><input type="radio" name="rqsSmsNotify102" value="complete"> 완료(1회)</label>
+										</div>
+									</div>
+								</div>
+								<div class="hint">수신 미동의 시 알림 선택이 비활성화됩니다.</div>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<script>
+		function contactNumber(el) {
+			var v = (el.value || '').replace(/[^0-9]/g, '');
+			if (v.startsWith('02')) {
+				if (v.length > 2 && v.length <= 5) el.value = v.slice(0, 2) + '-' + v.slice(2);
+				else if (v.length > 5 && v.length <= 9) el.value = v.slice(0, 2) + '-' + v.slice(2, v.length - 4) + '-' + v.slice(-4);
+				else if (v.length > 9) el.value = v.slice(0, 2) + '-' + v.slice(2, v.length - 4) + '-' + v.slice(-4);
+				else el.value = v;
+			} else {
+				if (v.length > 3 && v.length <= 7) el.value = v.slice(0, 3) + '-' + v.slice(3);
+				else if (v.length > 7) el.value = v.slice(0, 3) + '-' + v.slice(3, v.length - 4) + '-' + v.slice(-4);
+				else el.value = v;
+			}
+		}
+
+		function resetNotifySelection(container) {
+			var notify = container && container.querySelector('.notify-block');
+			if (!notify) return;
+			// 라디오 선택 초기화
+			notify.querySelectorAll('input[type="radio"]').forEach(function(r){ r.checked = false; });
+			// hidden 값 초기화 (디자인안 4용 남은 코드 대응)
+			var hiddenClear = notify.querySelector('input[type="hidden"][name^="rqsSmsNotify"]');
+			if (hiddenClear) hiddenClear.value = '';
+			// 버튼 active / 버블 텍스트 초기화 (디자인안 4용 남은 코드 대응)
+			var actionsClear = notify.querySelector('.reply-actions');
+			if (actionsClear) actionsClear.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+			var bubble = notify.querySelector('.reply-bubble');
+			if (bubble) bubble.textContent = getNotifyText('');
+		}
+
+		function setNotifyDisabled(container, disabled) {
+			var notify = container.querySelector('.notify-block');
+			if (!notify) return;
+			if (disabled) {
+				notify.classList.add('disabled');
+				notify.setAttribute('aria-disabled', 'true');
+				resetNotifySelection(container);
+				notify.classList.remove('need-choice');
+				removeNotifyGuide(notify);
+			} else {
+				notify.classList.remove('disabled');
+				notify.removeAttribute('aria-disabled');
+				var radios = Array.prototype.slice.call(notify.querySelectorAll('input[type="radio"]'));
+				var hiddenSel = notify.querySelector('input[type="hidden"][name^="rqsSmsNotify"]');
+				var anyChecked = radios.some(function(r){ return r.checked; }) || (hiddenSel && hiddenSel.value);
+				if (!anyChecked) {
+					notify.classList.add('need-choice');
+					createNotifyGuide(notify);
+					announceLive('답변알림여부를 선택하세요');
+				}
+			}
+		}
+
+		function createNotifyGuide(notify) {
+			// 안내 배지(선택해주세요) 표시 제거: 아무 작업도 하지 않음
+			return;
+		}
+
+		function removeNotifyGuide(notify) {
+			var badge = notify && notify.querySelector('.notify-guide');
+			if (badge) badge.remove();
+		}
+
+		function ensureLiveRegion() {
+			var live = document.getElementById('live-region');
+			if (live) return live;
+			live = document.createElement('div');
+			live.id = 'live-region';
+			live.setAttribute('role', 'status');
+			live.setAttribute('aria-live', 'polite');
+			live.style.position = 'absolute';
+			live.style.left = '-9999px';
+			document.body.appendChild(live);
+			return live;
+		}
+
+		function announceLive(message) {
+			var live = ensureLiveRegion();
+			live.textContent = message || '';
+		}
+
+		document.addEventListener('change', function(e) {
+			if (e.target && e.target.matches('input[type="radio"][name^="rqsSmsConsent"]')) {
+				var container = e.target.closest('.sms-consent');
+				if (!container) return;
+				var val = e.target.value;
+				// 수신여부 값이 바뀔 때마다 답변알림여부 선택은 항상 초기화
+				resetNotifySelection(container);
+				setNotifyDisabled(container, val === 'none');
+				syncReplyBubble(container);
+			}
+		});
+
+		function getNotifyText(value) {
+			if (value === 'all') return '모두 알림';
+			if (value === 'submit') return '제출(N회) 시 알림';
+			if (value === 'complete') return '완료(1회) 시 알림';
+			return '선택 없음';
+		}
+
+		function updateReplyActive(block, value) {
+			var actions = block.querySelector('.reply-actions');
+			if (!actions) return;
+			Array.prototype.forEach.call(actions.querySelectorAll('button'), function(b){
+				var v = b.getAttribute('data-notify-choice');
+				if (v === value) b.classList.add('active'); else b.classList.remove('active');
+			});
+		}
+
+		function syncReplyBubble(container) {
+			var block = container && container.querySelector('.notify-block');
+			if (!block) return;
+			var bubble = block.querySelector('.reply-bubble');
+			if (!bubble) return;
+			var checked = block.querySelector('input[type="radio"]:checked');
+			var hiddenSel = block.querySelector('input[type="hidden"][name^="rqsSmsNotify"]');
+			var val = checked ? checked.value : (hiddenSel ? hiddenSel.value : '');
+			bubble.textContent = getNotifyText(val);
+			updateReplyActive(block, val);
+		}
+
+		document.addEventListener('click', function(e) {
+			var btn = e.target.closest('[data-notify-choice]');
+			if (!btn) return;
+			var container = btn.closest('.sms-consent');
+			if (!container) return;
+			var block = container.querySelector('.notify-block');
+			if (!block || block.classList.contains('disabled')) return;
+			var value = btn.getAttribute('data-notify-choice');
+			var hiddenSel = block.querySelector('input[type="hidden"][name^="rqsSmsNotify"]');
+			var input = block.querySelector('input[type="radio"][value="' + value + '"]');
+			if (hiddenSel) { hiddenSel.value = value; }
+			else if (input) { input.checked = true; }
+			syncReplyBubble(container);
+			block.classList.remove('need-choice');
+			removeNotifyGuide(block);
+			announceLive(getNotifyText(value));
+		});
+
+		document.addEventListener('change', function(e) {
+			if (e.target && e.target.matches('.notify-block input[type="radio"]')) {
+				var notify = e.target.closest('.notify-block');
+				var container = e.target.closest('.sms-consent');
+				if (notify) {
+					notify.classList.remove('need-choice');
+					removeNotifyGuide(notify);
+				}
+				if (container) {
+					syncReplyBubble(container);
+					announceLive(getNotifyText(e.target.value));
+				}
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', function() {
+			Array.prototype.forEach.call(document.querySelectorAll('.sms-consent'), function(container) {
+				var checked = container.querySelector('.consent-group input:checked, .choices input[name^="rqsSmsConsent"]:checked');
+				var val = checked ? checked.value : 'none';
+				setNotifyDisabled(container, val === 'none');
+				syncReplyBubble(container);
+			});
+			ensureLiveRegion();
+		});
+	</script>
+</body>
+</html>
+
